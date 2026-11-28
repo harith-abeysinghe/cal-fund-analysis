@@ -42,20 +42,20 @@
   "FYCF": {
     "code": "FYCF",
     "api_name": "CAL Five Year Closed End Fund",
-    "latest_date": "2026-11-26",
-    "latest_price": 12.3601,
-    "series_price": 12.3601,
-    "aum_lkr": 11308554287.103,
+    "latest_date": "2026-11-27",
+    "latest_price": 12.3629,
+    "series_price": 12.3629,
+    "aum_lkr": 11311152091.9985,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   },
   "FYOF": {
     "code": "FYOF",
     "api_name": "CAL Five year Optimum Fund",
-    "latest_date": "2026-11-26",
-    "latest_price": 15.5601,
-    "series_price": 15.5601,
-    "aum_lkr": 3017175386.9782,
+    "latest_date": "2026-11-27",
+    "latest_price": 15.564,
+    "series_price": 15.564,
+    "aum_lkr": 3017927331.0593,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   },
@@ -102,10 +102,10 @@
   "IGF": {
     "code": "IGF",
     "api_name": "Capital Alliance Investment Grade Fund",
-    "latest_date": "2026-11-26",
-    "latest_price": 42.3764,
-    "series_price": 42.3764,
-    "aum_lkr": 45920840783.8585,
+    "latest_date": "2026-11-27",
+    "latest_price": 42.3867,
+    "series_price": 42.3867,
+    "aum_lkr": 46263483733.155,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   },
@@ -142,10 +142,10 @@
   "TYCF": {
     "code": "TYCF",
     "api_name": "CAL Three Year Closed End Fund",
-    "latest_date": "2026-11-26",
-    "latest_price": 10.9424,
-    "series_price": 10.9424,
-    "aum_lkr": 9205407204.0875,
+    "latest_date": "2026-11-27",
+    "latest_price": 10.9452,
+    "series_price": 10.9452,
+    "aum_lkr": 9207754634.8127,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   }
