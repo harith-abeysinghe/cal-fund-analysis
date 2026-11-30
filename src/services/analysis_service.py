@@ -40,10 +40,11 @@ class InsightBuilder:
         trends = [m.yield_trend_pp for m in income if m.yield_trend_pp is not None]
         if trends:
             avg = statistics.mean(trends)
-            direction = "falling" if avg < -0.25 else "rising" if avg > 0.25 else "roughly flat"
-            out.append(f"Fixed-income running yields are {direction}: 30-day annualised yield changed "
-                       f"{avg:+.2f} pp on average versus 90 days ago. Today's yield is the best guide to "
-                       "near-term returns for these funds, so expect returns to follow this direction.")
+            direction = "lower" if avg < -0.25 else "higher" if avg > 0.25 else "about the same"
+            out.append(f"Fixed-income funds' 30-day returns are {direction} than 90 days ago "
+                       f"({avg:+.2f} pp on average). After interest-rate changes this partly reflects bond "
+                       "prices adjusting (prices dip when rates rise), not just the yield going forward; "
+                       "a rate rise usually means higher fixed-income returns once that settles.")
 
         for m in growth:
             parts = [f"{m.code}: 1Y {m.return_1y:+.2f}%" if m.return_1y is not None else m.code]
