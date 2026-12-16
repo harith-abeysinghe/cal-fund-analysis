@@ -12,10 +12,10 @@
   "CAHYF": {
     "code": "CAHYF",
     "api_name": "Capital Alliance High Yield Fund",
-    "latest_date": "2026-12-14",
-    "latest_price": 48.9265,
-    "series_price": 48.9265,
-    "aum_lkr": 47237916211.9987,
+    "latest_date": "2026-12-15",
+    "latest_price": 48.9409,
+    "series_price": 48.9409,
+    "aum_lkr": 47000167711.2213,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   },
@@ -102,10 +102,10 @@
   "IGF": {
     "code": "IGF",
     "api_name": "Capital Alliance Investment Grade Fund",
-    "latest_date": "2026-12-14",
-    "latest_price": 42.5649,
-    "series_price": 42.5649,
-    "aum_lkr": 42845533466.6214,
+    "latest_date": "2026-12-15",
+    "latest_price": 42.5754,
+    "series_price": 42.5754,
+    "aum_lkr": 42928731482.5064,
     "rate_period_days": 30,
     "price_spread_pct": 0.0
   },
