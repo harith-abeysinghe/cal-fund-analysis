@@ -2,8 +2,14 @@ name: Update fund data
 
 on:
   schedule:
-    # 18:00 Tuesday-Saturday in Sri Lanka (12:30 UTC).
-    - cron: "30 12 * * 2-6"
+    # Monday-Saturday evenings. GitHub delays or drops scheduled runs when busy,
+    # especially on :00 and :30, so use odd minutes and a backup slot.
+    # A second run on the same day is harmless: it commits only new data,
+    # and the concurrency group stops runs from overlapping.
+    # 18:17 in Sri Lanka (12:47 UTC).
+    - cron: "47 12 * * 1-6"
+    # Backup: 20:43 in Sri Lanka (15:13 UTC).
+    - cron: "13 15 * * 1-6"
   workflow_dispatch:
 
 permissions:
