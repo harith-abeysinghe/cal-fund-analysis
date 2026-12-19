@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { lkr, num, pct } from '../../lib/format';
 import { RISK_LEVELS, TYPE_LABEL, TYPE_NOUN, plainText, riskLabel } from '../../lib/labels';
 import type { ViewModel } from '../../lib/model';
+import { STATIC_SITE } from '../../lib/site';
 import { EmptyState, FundName, Notice, Stat, Term } from '../ui';
 
 type Props = {
@@ -29,7 +30,9 @@ export function ThisMonthTab({ vm, budget, onBudget, riskProfile, onRiskProfile,
       <section className="card controls">
         <label className="field">
           <span>Money to invest this month (LKR)</span>
-          <input type="number" min={1000} step={1000} value={budget} onChange={(e) => onBudget(e.target.value)} />
+          <input type="number" min={1000} step={1000} value={budget} onChange={(e) => onBudget(e.target.value)}
+            disabled={STATIC_SITE} />
+          {STATIC_SITE && <small className="muted">Fixed on the public copy. Run the dashboard on your computer to try other amounts.</small>}
         </label>
         <div className="field">
           <span>How much risk are you comfortable with?</span>
@@ -43,9 +46,11 @@ export function ThisMonthTab({ vm, budget, onBudget, riskProfile, onRiskProfile,
           </div>
           {level && <small className="muted">{level.hint}</small>}
         </div>
-        <button className="primary-button" type="button" onClick={onRecalculate} disabled={busy}>
-          {busy ? 'Working…' : 'Recalculate'}
-        </button>
+        {!STATIC_SITE && (
+          <button className="primary-button" type="button" onClick={onRecalculate} disabled={busy}>
+            {busy ? 'Working…' : 'Recalculate'}
+          </button>
+        )}
       </section>
 
       {!a ? (

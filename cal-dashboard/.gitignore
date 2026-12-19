@@ -1,3 +1,6 @@
 node_modules/
 .next/
 out/
+
+# GitHub Pages build (scripts/build-pages.ts)
+public/data/

@@ -1,0 +1,93 @@
+name: Publish dashboard to GitHub Pages
+
+on:
+  # After each daily data update. Pushes made by the update job itself don't
+  # start other workflows, so this is how new prices reach the site.
+  workflow_run:
+    workflows: ["Update fund data"]
+    types: [completed]
+    branches: [master]
+  # When the dashboard or analysis code changes on master.
+  push:
+    branches: [master]
+    paths:
+      - "cal-dashboard/**"
+      - "src/**"
+      - "data/**"
+      - "requirements.txt"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Skip when the data update failed; the last published site stays up.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      # --no-portfolio: the site is public, so personal holdings are never used.
+      # (portfolio.local.json is git-ignored and not in the checkout anyway.)
+      - name: Analyse each risk profile
+        shell: bash
+        run: |
+          for profile in conservative balanced growth; do
+            python -m src.main analyze --no-portfolio --risk-profile "$profile" \
+              --budget 90000 --years 5 --output-dir "output/pages/$profile"
+          done
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: cal-dashboard/package-lock.json
+
+      - name: Install dashboard dependencies
+        working-directory: cal-dashboard
+        run: npm ci
+
+      - name: Build static dashboard
+        working-directory: cal-dashboard
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run build:pages
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: cal-dashboard/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

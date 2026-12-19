@@ -69,8 +69,8 @@ The old per-fund CSVs (`data/<Fund_Name>.csv`) are no longer updated. They only 
 
 ## Automated data updates
 
-`.github/workflows/update-fund-data.yml` runs Tuesday–Saturday at 18:00 Sri Lanka time
-(12:30 UTC), or on demand. It runs the tests, then `python -m src.main update`, then
+`.github/workflows/update-fund-data.yml` runs Monday–Saturday at 18:17 Sri Lanka time
+(12:47 UTC), with a backup run at 20:43 (15:13 UTC), or on demand. It runs the tests, then `python -m src.main update`, then
 commits `data/nav_history.csv` and `data/fund_snapshot.json`. Your holdings file is
 never used by, or available to, the workflow.
 
@@ -84,3 +84,27 @@ npm run dev     # http://localhost:3020
 
 The dashboard reads `data/nav_history.csv` and `output/analysis/analysis.json`. You can
 set the budget, risk profile and projection years, then re-run the planner from the page.
+
+## Public dashboard (GitHub Pages)
+
+A read-only copy of the dashboard is published at
+<https://harith-abeysinghe.github.io/cal-fund-analysis/>.
+
+`.github/workflows/deploy-pages.yml` rebuilds it after each successful data update,
+when dashboard or analysis code changes on `master`, or on demand. It runs the analysis
+once per risk profile with `--no-portfolio` (budget LKR 90,000, 5 years), then
+`npm run build:pages`, which saves the data as JSON files and builds a static site.
+The build stops if an analysis includes holdings, so **personal holdings are never published**.
+
+The public copy can't run Python, so it has no "Get latest prices" or "Recalculate"
+buttons, and the budget and projection years are fixed. Switching the risk level loads
+that profile's pre-built analysis. To try the build locally:
+
+```bash
+for p in conservative balanced growth; do
+  python -m src.main analyze --no-portfolio --risk-profile $p --output-dir output/pages/$p
+done
+cd cal-dashboard && npm run build:pages   # site in cal-dashboard/out/
+```
+
+One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
