@@ -10,6 +10,7 @@ import { CompareFundsTab } from '../components/tabs/CompareFundsTab';
 import { PriceChartsTab } from '../components/tabs/PriceChartsTab';
 import { InflationRatesTab } from '../components/tabs/InflationRatesTab';
 import { HelpTab } from '../components/tabs/HelpTab';
+import { STATIC_SITE, staticDataUrl } from '../lib/site';
 
 const readHash = (): TabId => {
   const hash = typeof window === 'undefined' ? '' : window.location.hash.slice(1);
@@ -27,8 +28,9 @@ export default function Home() {
   const [years, setYears] = useState('5');
   const [tab, setTab] = useState<TabId>('month');
 
-  const loadData = useCallback(async () => {
-    const response = await fetch('/api/dashboard', { cache: 'no-store' });
+  const loadData = useCallback(async (profile?: string) => {
+    const url = STATIC_SITE ? staticDataUrl(profile ?? 'balanced') : '/api/dashboard';
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Couldn't load the dashboard data (${response.status}).`);
     const payload = await response.json() as DashboardData;
     setData(payload);
@@ -38,6 +40,14 @@ export default function Home() {
       setYears(String(payload.analysis.projections[0]?.years ?? 5));
     }
   }, []);
+
+  /** The public copy has one pre-built analysis per risk level, so switching loads it straight away. */
+  const chooseRiskProfile = (profile: string) => {
+    setRiskProfile(profile);
+    if (!STATIC_SITE) return;
+    setError(null);
+    loadData(profile).catch((caught: unknown) => setError(caught instanceof Error ? caught.message : 'Couldn’t load that risk level.'));
+  };
 
   useEffect(() => {
     loadData()
@@ -90,9 +100,13 @@ export default function Home() {
           <p className="eyebrow">CAL unit trusts · prices up to {vm.latestDate || '-'}</p>
           <h1>Your fund planner</h1>
         </div>
-        <button className="secondary-button" type="button" onClick={() => run(true)} disabled={busy}>
-          {busy ? 'Working…' : 'Get latest prices'}
-        </button>
+        {STATIC_SITE ? (
+          <p className="muted">Public read-only copy, updated automatically each evening.</p>
+        ) : (
+          <button className="secondary-button" type="button" onClick={() => run(true)} disabled={busy}>
+            {busy ? 'Working…' : 'Get latest prices'}
+          </button>
+        )}
       </header>
 
       <TabBar active={tab} onSelect={selectTab} />
@@ -103,7 +117,7 @@ export default function Home() {
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel">
         {tab === 'month' && (
           <ThisMonthTab vm={vm} budget={budget} onBudget={setBudget} riskProfile={riskProfile}
-            onRiskProfile={setRiskProfile} onRecalculate={() => run(false)} busy={busy} />
+            onRiskProfile={chooseRiskProfile} onRecalculate={() => run(false)} busy={busy} />
         )}
         {tab === 'portfolio' && <PortfolioTab vm={vm} />}
         {tab === 'compare' && <CompareFundsTab vm={vm} />}

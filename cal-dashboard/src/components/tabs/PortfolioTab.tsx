@@ -4,10 +4,20 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { TOOLTIP_STYLE, lkr, num, pct, signedPct, tone } from '../../lib/format';
 import { FUND_TYPES, TYPE_LONG } from '../../lib/labels';
 import type { ViewModel } from '../../lib/model';
+import { STATIC_SITE } from '../../lib/site';
 import { EmptyState, FundName, Stat, Term } from '../ui';
 
 export function PortfolioTab({ vm }: { vm: ViewModel }) {
   const portfolio = vm.analysis?.current_portfolio;
+  if (!portfolio && STATIC_SITE) {
+    return (
+      <EmptyState>
+        <h2>Your holdings stay private</h2>
+        <p className="muted">This public copy never includes anyone’s holdings. Run the dashboard on your own computer,
+          with your <code>portfolio.local.json</code>, to see how your funds are doing.</p>
+      </EmptyState>
+    );
+  }
   if (!portfolio) {
     return (
       <EmptyState>

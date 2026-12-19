@@ -2,6 +2,7 @@
 
 import { GLOSSARY, TYPE_BLURB, TYPE_LONG, FUND_TYPES, type TermKey } from '../../lib/labels';
 import type { ViewModel } from '../../lib/model';
+import { STATIC_SITE } from '../../lib/site';
 
 type Props = {
   vm: ViewModel;
@@ -41,13 +42,15 @@ export function HelpTab({ vm, years, onYears, onRecalculate, busy, log }: Props)
             <li>Unit prices: CAL’s public rates feed, every day since 2014 (the same data behind <a href="https://cal.lk/unittrust/calculator/#calc" target="_blank" rel="noreferrer">CAL’s calculator</a>).</li>
             <li>Stock market index: the Colombo Stock Exchange (<a href="https://www.cse.lk" target="_blank" rel="noreferrer">cse.lk</a>), collected daily.</li>
             <li>Inflation, interest rates and the exchange rate: Central Bank of Sri Lanka releases, entered by hand with a source link on each row.</li>
-            <li>Your holdings: <code>portfolio.local.json</code> on this computer only. It is never uploaded.</li>
+            {STATIC_SITE
+              ? <li>Personal holdings are never part of this public copy. They stay in <code>portfolio.local.json</code> on your own computer.</li>
+              : <li>Your holdings: <code>portfolio.local.json</code> on this computer only. It is never uploaded.</li>}
             <li>Latest price in this view: {vm.latestDate || '-'}.</li>
           </ul>
         </div>
       </section>
 
-      <section className="card">
+      {!STATIC_SITE && <section className="card">
         <h2>Advanced settings</h2>
         <div className="controls">
           <label className="field">
@@ -60,7 +63,7 @@ export function HelpTab({ vm, years, onYears, onRecalculate, busy, log }: Props)
           <summary>Technical log from the last run</summary>
           <pre>{log || 'Nothing run yet in this session.'}</pre>
         </details>
-      </section>
+      </section>}
 
       {vm.analysis?.disclaimer && <p className="note disclaimer">{vm.analysis.disclaimer}</p>}
     </div>
